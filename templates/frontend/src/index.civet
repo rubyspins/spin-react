@@ -1,0 +1,7 @@
+{ createRoot } from react-dom/client
+{ App } from ./App.civet
+import ./styles.css
+
+root = document.getElementById "root"
+throw new Error "#root element missing" unless root?
+createRoot(root).render <App />

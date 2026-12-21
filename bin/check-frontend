@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -euo pipefail
+ROOT=$(cd "$(dirname "$0")/.." && pwd)
+WORK=$(mktemp -d)
+trap 'rm -rf "$WORK"' EXIT
+mkdir -p "$WORK/my apps"
+ruby "$ROOT/exe/spin-react" new bookstore --path "$WORK/my apps"
+APP="$WORK/my apps/bookstore"
+(cd "$APP" && pnpm install --frozen-lockfile && pnpm check)
+node "$ROOT/test/adoption_smoke.mjs" "$APP"

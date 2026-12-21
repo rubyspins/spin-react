@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Use the reviewed prerelease commit until spin-frontend 0.1.0 is on RubyGems.
+set -euo pipefail
+if gem install spin-frontend -v '~> 0.1.0' --no-document; then
+  exit 0
+fi
+WORK=$(mktemp -d)
+trap 'rm -rf "$WORK"' EXIT
+git -C "$WORK" init -q
+git -C "$WORK" fetch --depth 1 https://github.com/rubyspins/spin-frontend.git 983250d997a5e4acb5652f5985b4c9ebca11c462
+git -C "$WORK" checkout -q FETCH_HEAD
+(cd "$WORK" && gem build spin-frontend.gemspec -o spin-frontend.gem)
+gem install --local --no-document "$WORK/spin-frontend.gem"

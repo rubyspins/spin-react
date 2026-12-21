@@ -1,0 +1,44 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+concurrency:
+  group: spin-react-ci-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+
+jobs:
+  ruby:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        ruby: ["3.3", "3.4", "4.0"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: ${{ matrix.ruby }}
+      - run: bin/install-shared
+      - run: bin/check
+      - run: git diff --check
+
+  frontend:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "4.0"
+      - uses: pnpm/action-setup@v4
+        with:
+          version: "12.18.0"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: bin/install-shared
+      - run: bin/check-frontend
+      - run: gem install spin-road -v "~> 0.10.0" --no-document
+      - run: bin/check-road
