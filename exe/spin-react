@@ -14,6 +14,10 @@ module SpinReactCLI
         Node >= 22.12 and pnpm >= 10). Refuses an existing destination.
         --dry-run lists files and writes nothing.
 
+      spin-react init [DIR] [--backend-url URL] [--api-prefix PATH] [--dry-run]
+        Add an optional Road proxy to an existing Vite/React project.
+        Supports npm and pnpm.
+
       spin-react help
       spin-react --version
 
@@ -28,6 +32,8 @@ module SpinReactCLI
     case cmd
     when "new"
       run_new(argv)
+    when "init"
+      run_init(argv)
     when nil, "help", "-h", "--help"
       print HELP
       0
@@ -56,6 +62,25 @@ module SpinReactCLI
     0
   rescue ArgumentError => e
     refuse(e.message, e.message.include?("project name") ? 2 : 1)
+  end
+
+  def run_init(argv)
+    require "optparse"
+    options = {}
+    parser = OptionParser.new do |flags|
+      flags.on("--backend-url URL") { |value| options[:backend_url] = value }
+      flags.on("--api-prefix PATH") { |value| options[:api_prefix] = value }
+      flags.on("--dry-run") { options[:dry_run] = true }
+    end
+    dirs = parser.parse(argv)
+    return refuse("usage: spin-react init [DIR] [--backend-url URL] [--api-prefix PATH] [--dry-run]", 2) if dirs.length > 1
+
+    SpinReact.init(dirs.first || Dir.pwd, **options)
+    0
+  rescue OptionParser::ParseError => error
+    refuse(error.message, 2)
+  rescue ArgumentError => error
+    refuse(error.message)
   end
 
   def refuse(message, status = 1)

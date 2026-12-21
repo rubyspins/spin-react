@@ -39,13 +39,4 @@ jobs:
         with:
           node-version: "22"
       - run: bin/install-shared
-      - name: Generate and verify React 19 + Civet starter
-        run: |
-          WORK=$(mktemp -d)
-          mkdir -p "$WORK/my apps"
-          ruby exe/spin-react new bookstore --path "$WORK/my apps"
-          cd "$WORK/my apps/bookstore"
-          pnpm install --frozen-lockfile
-          pnpm typecheck
-          pnpm test
-          pnpm build
+      - run: bin/check-frontend

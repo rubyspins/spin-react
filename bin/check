@@ -15,7 +15,7 @@ if [ -n "${SPIN_FRONTEND_GEM:-}" ]; then
   gem install --local --no-document --quiet "$SPIN_FRONTEND_GEM"
 fi
 echo "== 2. CRuby unit tests and installed-gem packaging check"
-ruby -Ilib test/spin_react_test.rb
+ruby -Ilib -e 'Dir["test/*_test.rb"].sort.each { |file| require_relative file }'
 gem install --local --no-document --quiet "$WORK/spin-react.gem"
 
 ruby -e 'require "spin-react"; require "spin_react"; abort unless SpinReact::VERSION == ::SpinReact::VERSION'
@@ -27,6 +27,10 @@ mkdir -p "$SPACED"
 "$GEM_HOME/bin/spin-react" new demo --path "$SPACED"
 test -f "$SPACED/demo/pnpm-lock.yaml"
 test -f "$SPACED/demo/src/App.civet"
+"$GEM_HOME/bin/spin-react" init "$SPACED/demo" --dry-run
+test ! -e "$SPACED/demo/vite.spin-react.config.mjs"
+"$GEM_HOME/bin/spin-react" init "$SPACED/demo"
+test -f "$SPACED/demo/vite.spin-react.config.mjs"
 
 if [ -n "${SPINEL_ROOT:-}" ] && [ -x "$SPINEL_ROOT/bin/spinel" ]; then
   echo "== 3. Spinel native compile check"

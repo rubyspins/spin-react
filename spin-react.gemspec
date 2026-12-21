@@ -7,7 +7,7 @@ Gem::Specification.new do |spec|
   spec.version = SpinReact::VERSION
   spec.authors = ["Ruby Spins"]
   spec.summary = "React 19 + Civet frontend starter gem, standalone or with spin-road"
-  spec.description = "Generates a React 19 + Civet frontend starter that also supports plain JS, JSX, TS and TSX side by side. Use standalone with `spin-react new` or plug into Road with `road new NAME --frontend react`."
+  spec.description = "Generates a React 19 + Civet frontend starter that also supports plain JS, JSX, TS and TSX side by side. Use standalone with `spin-react new` plug into Road with `road new NAME --frontend react`, or adopt an existing Vite React project with `spin-react init`."
   spec.license = "MIT"
   spec.homepage = "https://github.com/rubyspins/spin-react"
   spec.metadata = {

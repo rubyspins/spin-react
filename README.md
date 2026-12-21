@@ -32,6 +32,23 @@ bundle exec road build server.rb -o build/bookstore
 
 Ship the executable and its sibling `build/bookstore.assets/` together. Node.js and pnpm are needed only during development and build.
 
+For a Road project without `road.frontend.json`, start Road separately and run `pnpm dev` from `frontend/`.
+
+## Adopt an existing React app
+
+From a Vite React project with npm or pnpm, run:
+
+```sh
+spin-react init --backend-url http://127.0.0.1:4593 --api-prefix /api --dry-run
+spin-react init --backend-url http://127.0.0.1:4593 --api-prefix /api
+```
+
+This adds `vite.spin-react.config.mjs` and a `dev:road` script. The script uses the existing Vite config, plugins and dev command. Start your Road API with its normal command and run `npm run dev:road` or `pnpm run dev:road` in the frontend.
+
+Request `/api/...` from the frontend to use the proxy (or choose another prefix); `BACKEND_URL` overrides the configured backend. The original dev/build scripts and package manager remain available. If the selected API prefix is already proxied, use the existing config or select a different prefix.
+
+The adoption command leaves application code and the backend layout alone. It requires a conventional Vite dev script and a single local Vite configuration. Review the two generated changes in Git; removing the wrapper and `dev:road` script reverses the setup.
+
 ## Frontend stack
 
 React 19, Civet, Vite, TypeScript, React Testing Library, Vitest and happy-dom. Requires Node.js >=22.12 and pnpm >=10. Exact versions are in `templates/frontend/package.json` and its committed lockfile.
@@ -42,4 +59,5 @@ The Civet `react` option emits React-compatible JSX class attributes. Plain TSX 
 
 ```sh
 bin/check
+bin/check-frontend
 ```
