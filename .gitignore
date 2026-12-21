@@ -1,0 +1,7 @@
+*.gem
+build/
+pkg/
+Gemfile.lock
+templates/frontend/node_modules/
+templates/frontend/dist/
+templates/frontend/.cache/

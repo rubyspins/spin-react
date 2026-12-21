@@ -1,0 +1,32 @@
+{ useState } from react
+type { Item } from ./api.ts
+{ ItemForm } from ./components/ItemForm.civet
+{ ItemLookup } from ./components/ItemLookup.civet
+{ ItemCard } from ./components/ItemCard.civet
+
+export App = () =>
+  [items, setItems] = useState<Item[]> []
+
+  recordItem = (item: Item) =>
+    setItems (current) =>
+      rest := current.filter (existing) => existing.id is not item.id
+      [item, ...rest]
+
+  <a .skip-link href="#main-content">Skip to main content
+  <div .page>
+    <header .page-header>
+      <h1>Inventory
+      <p .lead>React 19 + Civet frontend connected to the Road API.
+
+    <main #main-content .stack>
+      <ItemForm onCreated=recordItem />
+      <ItemLookup onFound=recordItem />
+
+      <section .card aria-labelledby="recent-heading">
+        <h2 #recent-heading>Recent items
+        {if items.length is 0
+          <p .empty-state>No items loaded yet. Create one above or retrieve an existing ID.
+        else
+          <ul .item-list>
+            {items.map (item) => <ItemCard key=item.id item=item />}
+        }

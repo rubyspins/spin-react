@@ -1,0 +1,9 @@
+# Displays one item. Can be replaced with ItemCard.tsx without changing config.
+type { Item } from ../api.ts
+{ formatQuantity } from ../format.js
+
+export ItemCard = (props: { item: Item }) =>
+  <li .item-card>
+    <span .item-card__name>{props.item.name}
+    <span .item-card__meta>
+      #{props.item.id} · {formatQuantity props.item.quantity}

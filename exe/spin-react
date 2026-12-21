@@ -1,0 +1,67 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require_relative "../lib/spin_react"
+
+module SpinReactCLI
+  HELP = <<~TEXT
+    spin-react #{SpinReact::VERSION}: React 19 + Civet frontend starter
+
+    Commands:
+      spin-react new NAME [--path DIR] [--dry-run]
+        Generates a standalone React 19 + Civet frontend project in DIR/NAME
+        (supports .civet, .js, .jsx, .ts and .tsx side by side; requires
+        Node >= 22.12 and pnpm >= 10). Refuses an existing destination.
+        --dry-run lists files and writes nothing.
+
+      spin-react help
+      spin-react --version
+
+    With Road:
+      road new NAME --frontend react
+  TEXT
+
+  module_function
+
+  def main(argv)
+    cmd = argv.shift
+    case cmd
+    when "new"
+      run_new(argv)
+    when nil, "help", "-h", "--help"
+      print HELP
+      0
+    when "-v", "--version"
+      puts "spin-react #{SpinReact::VERSION}"
+      0
+    else
+      warn "spin-react: unknown command #{cmd.inspect}"
+      warn HELP
+      2
+    end
+  end
+
+  def run_new(argv)
+    argv = argv.dup
+    dry = !argv.delete("--dry-run").nil?
+    parent = Dir.pwd
+    if (at = argv.index("--path"))
+      parent = argv[at + 1]
+      return refuse("--path needs a directory", 2) if parent.nil?
+      argv.slice!(at, 2)
+    end
+    return refuse("usage: spin-react new NAME [--path DIR] [--dry-run]", 2) unless argv.length == 1 && !argv[0].start_with?("-")
+
+    SpinReact.generate(argv[0], path: parent, dry_run: dry)
+    0
+  rescue ArgumentError => e
+    refuse(e.message, e.message.include?("project name") ? 2 : 1)
+  end
+
+  def refuse(message, status = 1)
+    warn "spin-react: #{message}"
+    status
+  end
+end
+
+exit SpinReactCLI.main(ARGV)

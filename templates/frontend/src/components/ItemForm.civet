@@ -1,0 +1,143 @@
+{ useState, useRef, type FormEvent } from react
+{ ApiError, createItem, type Item, type ValidationFields } from ../api.ts
+{ normalizeItemName } from ../format.js
+
+parseQuantity = (raw: string): number | null =>
+  trimmed := raw.trim()
+  return 0 if trimmed is ""
+  return null unless /^\d+$/.test trimmed
+  parsed := Number trimmed
+  if Number.isSafeInteger(parsed) and parsed >= 0 then parsed else null
+
+validateForm = (nameRaw: string, quantityRaw: string): ValidationFields =>
+  let fields: ValidationFields = {}
+  fields.name = "Name is required." if normalizeItemName(nameRaw).length is 0
+  fields.quantity = "Quantity must be a whole number, 0 or more." if parseQuantity(quantityRaw) is null
+  fields
+
+export ItemForm = (props: { onCreated: (item: Item) => void }) =>
+  [name, setName] = useState ""
+  [quantity, setQuantity] = useState "1"
+  [fieldErrors, setFieldErrors] = useState<ValidationFields> {}
+  [statusMessage, setStatusMessage] = useState<string | null> null
+  [errorMessage, setErrorMessage] = useState<string | null> null
+  [pending, setPending] = useState no
+  [nameTouched, setNameTouched] = useState no
+  [quantityTouched, setQuantityTouched] = useState no
+
+  nameInput = useRef<HTMLInputElement>(null)
+  quantityInput = useRef<HTMLInputElement>(null)
+
+  focusFirstInvalid = (fields: ValidationFields) =>
+    if fields.name
+      nameInput.current?.focus()
+    else if fields.quantity
+      quantityInput.current?.focus()
+
+  submit = async (event: FormEvent<HTMLFormElement>) =>
+    event.preventDefault()
+    return if pending
+
+    setNameTouched yes
+    setQuantityTouched yes
+    setStatusMessage null
+    setErrorMessage null
+
+    localErrors := validateForm name, quantity
+    if localErrors.name or localErrors.quantity
+      setFieldErrors localErrors
+      focusFirstInvalid localErrors
+      return
+
+    setFieldErrors {}
+    setPending yes
+    try
+      created := await createItem normalizeItemName(name), parseQuantity(quantity) ?? 0
+      props.onCreated created
+      setName ""
+      setQuantity "1"
+      setNameTouched no
+      setQuantityTouched no
+      setStatusMessage `Saved "${created.name}" as item #${created.id}.`
+    catch error
+      if error instanceof ApiError
+        setFieldErrors error.fields
+        setErrorMessage error.message
+        focusFirstInvalid error.fields
+      else
+        setErrorMessage "Unexpected error while saving the item."
+    finally
+      setPending no
+
+  <section .card aria-labelledby="create-heading">
+    <h2 #create-heading>Add an item
+    <form action="/items" method="post" onSubmit=submit noValidate>
+      <div .field>
+        <label htmlFor="item-name">
+          Item name <span aria-hidden="true">*
+        <input
+          #item-name
+          ref=nameInput
+          type="text"
+          name="name"
+          required
+          autoComplete="off"
+          enterKeyHint="next"
+          value=name
+          aria-invalid={Boolean(fieldErrors.name)}
+          aria-describedby={if fieldErrors.name then "item-name-error" else "item-name-hint"}
+          onChange={(event) =>
+            value := event.currentTarget.value
+            setNameTouched yes
+            setName value
+            if normalizeItemName(value).length > 0
+              setFieldErrors (current) => ({ ...current, name: undefined })
+          }
+          onBlur={() =>
+            if nameTouched
+              setFieldErrors (current) => ({ ...current, name: validateForm(name, quantity).name })
+          }
+        />
+        {if fieldErrors.name
+          <p #item-name-error .field-error role="alert">Error: {fieldErrors.name}
+        else
+          <p #item-name-hint .field-hint>Required. Example: Fountain pen
+        }
+
+      <div .field>
+        <label htmlFor="item-quantity">Quantity
+        <input
+          #item-quantity
+          ref=quantityInput
+          type="text"
+          inputMode="numeric"
+          name="quantity"
+          autoComplete="off"
+          enterKeyHint="done"
+          value=quantity
+          aria-invalid={Boolean(fieldErrors.quantity)}
+          aria-describedby={if fieldErrors.quantity then "item-quantity-error" else "item-quantity-hint"}
+          onChange={(event) =>
+            value := event.currentTarget.value
+            setQuantityTouched yes
+            setQuantity value
+            if parseQuantity(value) is not null
+              setFieldErrors (current) => ({ ...current, quantity: undefined })
+          }
+          onBlur={() =>
+            if quantityTouched
+              setFieldErrors (current) => ({ ...current, quantity: validateForm(name, quantity).quantity })
+          }
+        />
+        {if fieldErrors.quantity
+          <p #item-quantity-error .field-error role="alert">Error: {fieldErrors.quantity}
+        else
+          <p #item-quantity-hint .field-hint>Whole number, 0 or more (defaults to 0).
+        }
+
+      <button .button type="submit" disabled=pending>
+        {if pending then "Saving..." else "Create item"}
+
+      {pending and <p .notice.notice--pending role="status" aria-live="polite">Saving item...</p>}
+      {statusMessage and <p .notice.notice--ok role="status" aria-live="polite">{statusMessage}</p>}
+      {errorMessage and <p .notice.notice--error role="alert">Error: {errorMessage}</p>}

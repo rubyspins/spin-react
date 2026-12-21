@@ -1,0 +1,81 @@
+{ afterEach, describe, expect, it, vi } from vitest
+{ cleanup, fireEvent, render, screen, waitFor } from @testing-library/react
+{ App } from ../src/App.civet
+
+jsonResponse = (status: number, body: unknown): Response =>
+  new Response JSON.stringify(body),
+    status: status
+    headers: { "Content-Type": "application/json" }
+
+describe "Inventory frontend", =>
+  afterEach =>
+    cleanup()
+    vi.restoreAllMocks()
+
+  it "shows empty state, creates an item, and updates the list", async =>
+    let resolveFetch!: (res: Response) => void
+    fetchMock = vi.spyOn(globalThis, "fetch").mockImplementation =>
+      new Promise<Response> (resolve) =>
+        resolveFetch = resolve
+
+    render <App />
+    expect(screen.getByText(/No items loaded yet/i)).toBeInTheDocument()
+
+    fireEvent.change screen.getByLabelText(/Item name/i), { target: { value: "Notebook" } }
+    fireEvent.change screen.getByLabelText(/Quantity/i), { target: { value: "4" } }
+    fireEvent.submit screen.getByRole("button", { name: "Create item" }).closest("form")!
+
+    expect(await screen.findByText(/Saving item/i)).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Saving..." })).toBeDisabled()
+
+    resolveFetch jsonResponse 201, { id: 1, name: "Notebook", quantity: 4 }
+
+    expect(await screen.findByText(/Saved "Notebook" as item #1/i)).toBeInTheDocument()
+    expect(screen.getByText("Notebook")).toBeInTheDocument()
+    expect(screen.getByText(/#1 · 4 units/)).toBeInTheDocument()
+    expect(fetchMock).toHaveBeenCalledWith "/items", expect.objectContaining({ method: "POST" })
+
+  it "shows validation errors and recovers after fixing input", async =>
+    fetchMock = vi.spyOn(globalThis, "fetch")
+      .mockResolvedValueOnce jsonResponse 422, { error: "invalid", fields: { name: "is required" } }
+      .mockResolvedValueOnce jsonResponse 201, { id: 2, name: "Pen", quantity: 1 }
+
+    render <App />
+
+    # Local validation catches blank name without sending a request.
+    fireEvent.submit screen.getByRole("button", { name: "Create item" }).closest("form")!
+    expect(await screen.findByText(/Name is required/i)).toBeInTheDocument()
+    expect(screen.getByLabelText(/Item name/i)).toHaveAttribute "aria-invalid", "true"
+    expect(fetchMock).not.toHaveBeenCalled()
+
+    # Server 422 error is surfaced, then recovery succeeds.
+    fireEvent.change screen.getByLabelText(/Item name/i), { target: { value: "Pen" } }
+    fireEvent.submit screen.getByRole("button", { name: "Create item" }).closest("form")!
+    expect(await screen.findByText(/Please fix the highlighted fields/i)).toBeInTheDocument()
+
+    fireEvent.submit screen.getByRole("button", { name: "Create item" }).closest("form")!
+    expect(await screen.findByText(/Saved "Pen" as item #2/i)).toBeInTheDocument()
+    expect(screen.getByText(/#2 · 1 unit$/)).toBeInTheDocument()
+
+  it "retrieves an item by ID and recovers from 404 or network failure", async =>
+    vi.spyOn(globalThis, "fetch")
+      .mockResolvedValueOnce jsonResponse 404, { error: "not_found" }
+      .mockRejectedValueOnce new TypeError "offline"
+      .mockResolvedValueOnce jsonResponse 200, { id: 7, name: "Ink", quantity: 3 }
+
+    render <App />
+    lookupInput = screen.getByLabelText(/Item ID/i)
+    lookupForm = screen.getByRole("button", { name: "Retrieve item" }).closest("form")!
+
+    fireEvent.change lookupInput, { target: { value: "99" } }
+    fireEvent.submit lookupForm
+    expect(await screen.findByText(/Item #99 was not found/i)).toBeInTheDocument()
+
+    fireEvent.change lookupInput, { target: { value: "7" } }
+    fireEvent.submit lookupForm
+    expect(await screen.findByText(/Could not reach the server/i)).toBeInTheDocument()
+
+    fireEvent.submit lookupForm
+    await waitFor =>
+      expect(screen.getAllByText("Ink").length).toBeGreaterThan 0
+      expect(screen.getAllByText(/#7 · 3 units/).length).toBeGreaterThan 0

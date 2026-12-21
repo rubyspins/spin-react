@@ -1,0 +1,13 @@
+{ useState } from react
+{ TsxPanel } from ./TsxPanel.tsx
+{ formatBadge } from ./jsHelper.js
+{ buildSummary } from ./tsHelper.ts
+
+export CivetHost = (props: { title: string; initialCount: number }) =>
+  [count, setCount] = useState props.initialCount
+  summary = buildSummary props.title, count
+
+  <div data-testid="civet-host">
+    <TsxPanel title=summary.title count=count />
+    <p data-testid="civet-js-helper">{formatBadge "Direct", count}
+    <button type="button" onClick={() => setCount (n) => n + 1}>Increment

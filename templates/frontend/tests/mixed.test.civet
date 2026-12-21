@@ -1,0 +1,16 @@
+{ describe, expect, it } from vitest
+{ fireEvent, render, screen } from @testing-library/react
+{ CivetHost } from ./fixtures/mixed/CivetHost.civet
+
+describe "mixed-language interop (Civet -> TSX -> JSX + JS + TS)", =>
+  it "renders and reacts across all five source extensions", async =>
+    render <CivetHost title="  Shelf  " initialCount=2 />
+
+    expect(screen.getByTestId("tsx-panel")).toHaveTextContent "Shelf"
+    expect(screen.getByTestId("jsx-badge")).toHaveTextContent "Count: 2"
+    expect(screen.getByTestId("civet-js-helper")).toHaveTextContent "Direct: 2"
+
+    fireEvent.click screen.getByRole("button", { name: "Increment" })
+
+    expect(await screen.findByTestId("jsx-badge")).toHaveTextContent "Count: 3"
+    expect(screen.getByTestId("civet-js-helper")).toHaveTextContent "Direct: 3"

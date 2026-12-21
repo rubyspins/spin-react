@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT=$(cd "$(dirname "$0")/.." && pwd)
+cd "$ROOT"
+
+echo "== 1. Isolated gem setup"
+WORK=$(mktemp -d "${TMPDIR:-/tmp}/spin-react-check.XXXXXX")
+trap 'rm -rf "$WORK"' EXIT
+
+gem build --quiet spin-react.gemspec -o "$WORK/spin-react.gem"
+export GEM_HOME="$WORK/gems"
+export GEM_PATH="$GEM_HOME:$(gem env gempath)"
+if [ -n "${SPIN_FRONTEND_GEM:-}" ]; then
+  gem install --local --no-document --quiet "$SPIN_FRONTEND_GEM"
+fi
+echo "== 2. CRuby unit tests and installed-gem packaging check"
+ruby -Ilib test/spin_react_test.rb
+gem install --local --no-document --quiet "$WORK/spin-react.gem"
+
+ruby -e 'require "spin-react"; require "spin_react"; abort unless SpinReact::VERSION == ::SpinReact::VERSION'
+ruby -e 'require "spin_react"; require "spin-react"; abort unless SpinReact::VERSION == ::SpinReact::VERSION'
+ruby -e 'require "spin_react/road_frontend"; abort unless SpinReact::RoadFrontend.entries.any? { |e| e[:path] == "frontend/pnpm-lock.yaml" }'
+
+SPACED="$WORK/my apps"
+mkdir -p "$SPACED"
+"$GEM_HOME/bin/spin-react" new demo --path "$SPACED"
+test -f "$SPACED/demo/pnpm-lock.yaml"
+test -f "$SPACED/demo/src/App.civet"
+
+if [ -n "${SPINEL_ROOT:-}" ] && [ -x "$SPINEL_ROOT/bin/spinel" ]; then
+  echo "== 3. Spinel native compile check"
+  mkdir -p "$WORK/native"
+  "$SPINEL_ROOT/bin/spinel" -I "$ROOT/lib" "$ROOT/test/spinel_check.rb" -o "$WORK/native/spinel_check"
+  "$WORK/native/spinel_check"
+fi
+
+echo "spin-react check: all checks pass"
