@@ -60,4 +60,8 @@ The Civet `react` option emits React-compatible JSX class attributes. Plain TSX 
 ```sh
 bin/check
 bin/check-frontend
+# With spin-road installed:
+bin/check-road
+# Include native tests and build with Road's Spinel toolchain:
+ROAD_NATIVE=1 bin/check-road
 ```

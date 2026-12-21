@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# Integration smoke against an installed spin-road release.
+# ROAD_NATIVE=1 also checks native tests and builds using Road's configured Spinel.
+set -euo pipefail
+ROOT=$(cd "$(dirname "$0")/.." && pwd)
+WORK=$(mktemp -d)
+SERVER=
+cleanup() {
+  if [ -n "$SERVER" ]; then
+    kill -TERM "$SERVER" 2>/dev/null || true
+    wait "$SERVER" 2>/dev/null || true
+  fi
+  rm -rf "$WORK"
+}
+trap cleanup EXIT
+export RUBYLIB="$ROOT/lib${RUBYLIB:+:$RUBYLIB}"
+export BOOKSTORE_DB="$WORK/bookstore.sqlite3"
+road new bookstore --frontend react --path "$WORK"
+cd "$WORK/bookstore"
+PORT=$(ruby -rsocket -e 'TCPServer.open("127.0.0.1", 0) { |s| puts s.addr[1] }')
+road spin-up --port "$PORT" > "$WORK/spin-up.log" 2>&1 &
+SERVER=$!
+URL="http://127.0.0.1:$PORT"
+for _ in $(seq 1 300); do
+  if curl -fsS "$URL/" > "$WORK/index.html" 2>/dev/null && grep -q 'Bookstore' "$WORK/index.html"; then break; fi
+  if ! kill -0 "$SERVER" 2>/dev/null; then cat "$WORK/spin-up.log"; exit 1; fi
+  sleep 0.2
+done
+grep -q 'Bookstore' "$WORK/index.html" || { cat "$WORK/spin-up.log"; exit 1; }
+curl -fsS -X POST "$URL/items" -H 'Content-Type: application/json' -d '{"name":"Pen","quantity":3}' > "$WORK/post.json"
+curl -fsS "$URL/items/1" > "$WORK/get.json"
+ruby -rjson -e 'expected = {"id"=>1, "name"=>"Pen", "quantity"=>3}; ARGV.each { |path| abort path unless JSON.parse(File.read(path)) == expected }' "$WORK/post.json" "$WORK/get.json"
+kill -TERM "$SERVER"
+wait "$SERVER" || true
+SERVER=
+echo "Road development integration: ok"
+if [ "${ROAD_NATIVE:-0}" = 1 ]; then
+  bundle exec road test
+  bundle exec road build server.rb -o build/bookstore
+  test -f build/bookstore.assets/index.html
+  echo "Road native frontend integration: ok"
+fi

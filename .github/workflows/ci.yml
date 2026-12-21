@@ -40,3 +40,5 @@ jobs:
           node-version: "22"
       - run: bin/install-shared
       - run: bin/check-frontend
+      - run: gem install spin-road -v "~> 0.10.0" --no-document
+      - run: bin/check-road
