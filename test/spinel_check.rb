@@ -1,5 +1,3 @@
-# frozen_string_literal: true
-
 require "spin_react"
 
 raise "bad version" unless SpinReact::VERSION.is_a?(String) && !SpinReact::VERSION.empty?
