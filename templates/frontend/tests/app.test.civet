@@ -18,7 +18,7 @@ describe "Inventory frontend", =>
       new Promise<Response> (resolve) =>
         resolveFetch = resolve
 
-    render <App />
+    render <App>
     expect(screen.getByText(/No items loaded yet/i)).toBeInTheDocument()
 
     fireEvent.change screen.getByLabelText(/Item name/i), { target: { value: "Notebook" } }
@@ -40,7 +40,7 @@ describe "Inventory frontend", =>
       .mockResolvedValueOnce jsonResponse 422, { error: "invalid", fields: { name: "is required" } }
       .mockResolvedValueOnce jsonResponse 201, { id: 2, name: "Pen", quantity: 1 }
 
-    render <App />
+    render <App>
 
     # Local validation catches blank name without sending a request.
     fireEvent.submit screen.getByRole("button", { name: "Create item" }).closest("form")!
@@ -63,7 +63,7 @@ describe "Inventory frontend", =>
       .mockRejectedValueOnce new TypeError "offline"
       .mockResolvedValueOnce jsonResponse 200, { id: 7, name: "Ink", quantity: 3 }
 
-    render <App />
+    render <App>
     lookupInput = screen.getByLabelText(/Item ID/i)
     lookupForm = screen.getByRole("button", { name: "Retrieve item" }).closest("form")!
 

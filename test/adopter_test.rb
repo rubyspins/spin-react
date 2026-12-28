@@ -14,9 +14,9 @@ class AdopterTest < Minitest::Test
     Dir.mktmpdir("react app") do |root|
       package = {
         "name" => "existing",
-        "dependencies" => {"react" => "^19", "react-dom" => "^19"},
-        "devDependencies" => {"vite" => "^6"},
-        "scripts" => {"dev" => "vite --host", "build" => "tsc -b && vite build", "predev" => "node prepare.mjs"}
+        "dependencies" => { "react" => "^19", "react-dom" => "^19" },
+        "devDependencies" => { "vite" => "^6" },
+        "scripts" => { "dev" => "vite --host", "build" => "tsc -b && vite build", "predev" => "node prepare.mjs" }
       }.merge(package_overrides)
       File.write(File.join(root, "package.json"), JSON.pretty_generate(package) + "\n")
       File.write(File.join(root, manager == "npm" ? "package-lock.json" : "pnpm-lock.yaml"), "locked")
@@ -30,7 +30,7 @@ class AdopterTest < Minitest::Test
       config = File.read(File.join(root, "vite.config.ts"))
       package_path = File.join(root, "package.json")
       before = File.read(package_path)
-      args = {backend_url: "http://127.0.0.1:7110", api_prefix: "/api/v1", out: StringIO.new}
+      args = { backend_url: "http://127.0.0.1:7110", api_prefix: "/api/v1", out: StringIO.new }
       SpinReact.init(root, **args, dry_run: true)
       assert_equal before, File.read(package_path)
       refute File.exist?(File.join(root, SpinReact::Adopter::CONFIG_FILE))
@@ -45,7 +45,7 @@ class AdopterTest < Minitest::Test
       assert_includes File.read(wrapper), '"http://127.0.0.1:7110"'
       SpinReact.init(root, **args)
       assert_equal after, JSON.parse(File.read(package_path))
-      assert_raises(ArgumentError) { SpinReact.init(root, **args.merge(api_prefix: "/other")) }
+      assert_raises(ArgumentError) { SpinReact.init(root, **args, api_prefix: "/other") }
     end
   end
 
@@ -71,7 +71,7 @@ class AdopterTest < Minitest::Test
       assert_equal "custom config", File.read(wrapper)
       assert_equal before, File.read(package)
     end
-    with_app("npm", "scripts" => {"dev" => "vite", "dev:road" => "custom"}) do |root, _|
+    with_app("npm", "scripts" => { "dev" => "vite", "dev:road" => "custom" }) do |root, _|
       assert_raises(ArgumentError) { SpinReact.init(root) }
       refute File.exist?(File.join(root, SpinReact::Adopter::CONFIG_FILE))
     end

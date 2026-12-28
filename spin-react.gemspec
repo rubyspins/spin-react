@@ -19,11 +19,11 @@ Gem::Specification.new do |spec|
   spec.add_dependency "spin-frontend", "~> 0.1.0"
 
   frontend_files = File.readlines(File.join(__dir__, "templates/frontend/FILES"), chomp: true)
-                       .reject { |l| l.empty? || l.start_with?("#") }
-                       .map { |f| File.join("templates/frontend", f) }
+    .reject { |l| l.empty? || l.start_with?("#") }
+    .map { |f| File.join("templates/frontend", f) }
   road_files = File.readlines(File.join(__dir__, "templates/road/FILES"), chomp: true)
-                   .reject { |l| l.empty? || l.start_with?("#") }
-                   .map { |f| File.join("templates/road", f) }
+    .reject { |l| l.empty? || l.start_with?("#") }
+    .map { |f| File.join("templates/road", f) }
 
   spec.files = [
     "README.md",

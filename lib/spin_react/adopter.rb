@@ -19,9 +19,7 @@ module SpinReact
 
       root = File.realpath(dir)
       package_file = File.join(root, "package.json")
-      unless File.file?(package_file) && !File.symlink?(package_file)
-        raise ArgumentError, "expected a regular package.json in #{root}"
-      end
+      raise ArgumentError, "expected a regular package.json in #{root}" unless File.file?(package_file) && !File.symlink?(package_file)
 
       original = File.binread(package_file)
       package = JSON.parse(original)
@@ -31,9 +29,8 @@ module SpinReact
       script = manager == "npm" ? "npm run dev -- --config #{CONFIG_FILE}" : "pnpm run dev --config #{CONFIG_FILE}"
       scripts = package.fetch("scripts")
       existing = scripts["dev:road"]
-      if scripts.key?("dev:road") && existing != script
-        raise ArgumentError, "refusing to replace existing dev:road script"
-      end
+      raise ArgumentError, "refusing to replace existing dev:road script" if scripts.key?("dev:road") && existing != script
+
       updated = original
       unless existing == script
         scripts["dev:road"] = script
@@ -42,14 +39,14 @@ module SpinReact
 
       SpinFrontend::Adoption.apply(
         root,
-        additions: {CONFIG_FILE => wrapper(config, backend_url, api_prefix)},
+        additions: { CONFIG_FILE => wrapper(config, backend_url, api_prefix) },
         replacement: ["package.json", original, updated],
-        dry_run: dry_run, out: out
+        dry_run:, out:
       )
       out.puts "next: start your Road backend, then #{manager} run dev:road"
       root
-    rescue JSON::ParserError => error
-      raise ArgumentError, "invalid package.json: #{error.message}"
+    rescue JSON::ParserError => e
+      raise ArgumentError, "invalid package.json: #{e.message}"
     end
 
     def validate_options(backend_url, api_prefix)
@@ -58,17 +55,14 @@ module SpinReact
              ["", "/"].include?(uri.path) && !uri.query && !uri.fragment
         raise ArgumentError, "backend URL must be an HTTP(S) origin without credentials, path or query"
       end
-      unless api_prefix.match?(%r{\A/[a-zA-Z0-9_-]+(?:/[a-zA-Z0-9_-]+)*\z})
-        raise ArgumentError, "API prefix must be a path such as /api or /api/v1"
-      end
+      raise ArgumentError, "API prefix must be a path such as /api or /api/v1" unless api_prefix.match?(%r{\A/[a-zA-Z0-9_-]+(?:/[a-zA-Z0-9_-]+)*\z})
     rescue URI::InvalidURIError
       raise ArgumentError, "invalid backend URL"
     end
 
     def validate_package(package)
-      unless package.is_a?(Hash)
-        raise ArgumentError, "package.json must contain an object"
-      end
+      raise ArgumentError, "package.json must contain an object" unless package.is_a?(Hash)
+
       dependencies = %w[dependencies devDependencies].flat_map do |key|
         section = package[key]
         section.is_a?(Hash) ? section.keys : []
@@ -76,9 +70,10 @@ module SpinReact
       unless %w[react react-dom vite].all? { |dependency| dependencies.include?(dependency) }
         raise ArgumentError, "expected React, React DOM and Vite dependencies"
       end
+
       scripts = package["scripts"]
       dev = scripts.is_a?(Hash) && scripts["dev"]
-      unless dev.is_a?(String) && dev.match?(/\Avite(?:\s+[\w.=:\/\-]+)*\z/) &&
+      unless dev.is_a?(String) && dev.match?(%r{\Avite(?:\s+[\w.=:/-]+)*\z}) &&
              !dev.match?(/(?:\A|\s)(?:--config(?:=|\s|\z)|-c(?:=|\s|\z))/)
         raise ArgumentError, "expected a Vite dev script without a custom --config"
       end
@@ -89,26 +84,25 @@ module SpinReact
       if declared
         manager = declared.is_a?(String) && declared.split("@").first
         return manager if %w[npm pnpm].include?(manager)
+
         raise ArgumentError, "supported package managers are npm and pnpm"
       end
       npm = %w[package-lock.json npm-shrinkwrap.json].any? { |name| File.file?(File.join(root, name)) }
       pnpm = File.file?(File.join(root, "pnpm-lock.yaml"))
-      if npm && pnpm
-        raise ArgumentError, "multiple lockfiles found; declare packageManager in package.json"
-      end
+      raise ArgumentError, "multiple lockfiles found; declare packageManager in package.json" if npm && pnpm
       return "pnpm" if pnpm
       return "npm" if npm
       if %w[yarn.lock bun.lock bun.lockb].any? { |name| File.file?(File.join(root, name)) }
         raise ArgumentError, "supported package managers are npm and pnpm"
       end
+
       raise ArgumentError, "expected an npm or pnpm lockfile or packageManager declaration"
     end
 
     def existing_config(root)
       configs = CONFIG_NAMES.select { |name| File.file?(File.join(root, name)) }
-      unless configs.length == 1 && !File.symlink?(File.join(root, configs.first))
-        raise ArgumentError, "expected exactly one local vite.config file"
-      end
+      raise ArgumentError, "expected exactly one local vite.config file" unless configs.length == 1 && !File.symlink?(File.join(root, configs.first))
+
       configs.first
     end
 
@@ -140,7 +134,5 @@ module SpinReact
     end
   end
 
-  def self.init(dir = Dir.pwd, **options)
-    Adopter.init(dir, **options)
-  end
+  def self.init(dir = Dir.pwd, **options) = Adopter.init(dir, **options)
 end

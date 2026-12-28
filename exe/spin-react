@@ -54,6 +54,7 @@ module SpinReactCLI
     if (at = argv.index("--path"))
       parent = argv[at + 1]
       return refuse("--path needs a directory", 2) if parent.nil?
+
       argv.slice!(at, 2)
     end
     return refuse("usage: spin-react new NAME [--path DIR] [--dry-run]", 2) unless argv.length == 1 && !argv[0].start_with?("-")
@@ -77,10 +78,10 @@ module SpinReactCLI
 
     SpinReact.init(dirs.first || Dir.pwd, **options)
     0
-  rescue OptionParser::ParseError => error
-    refuse(error.message, 2)
-  rescue ArgumentError => error
-    refuse(error.message)
+  rescue OptionParser::ParseError => e
+    refuse(e.message, 2)
+  rescue ArgumentError => e
+    refuse(e.message)
   end
 
   def refuse(message, status = 1)
