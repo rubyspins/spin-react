@@ -4,7 +4,7 @@ type { Item } from ./api.ts
 { ItemLookup } from ./components/ItemLookup.civet
 { ItemCard } from ./components/ItemCard.civet
 
-export App = () =>
+export App = =>
   [items, setItems] = useState<Item[]> []
 
   recordItem = (item: Item) =>
@@ -19,8 +19,8 @@ export App = () =>
       <p .lead>React 19 + Civet frontend connected to the Road API.
 
     <main #main-content .stack>
-      <ItemForm onCreated=recordItem />
-      <ItemLookup onFound=recordItem />
+      <ItemForm onCreated=recordItem>
+      <ItemLookup onFound=recordItem>
 
       <section .card aria-labelledby="recent-heading">
         <h2 #recent-heading>Recent items

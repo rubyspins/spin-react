@@ -25,8 +25,8 @@ export ItemForm = (props: { onCreated: (item: Item) => void }) =>
   [nameTouched, setNameTouched] = useState no
   [quantityTouched, setQuantityTouched] = useState no
 
-  nameInput = useRef<HTMLInputElement>(null)
-  quantityInput = useRef<HTMLInputElement>(null)
+  nameInput = useRef<HTMLInputElement> null
+  quantityInput = useRef<HTMLInputElement> null
 
   focusFirstInvalid = (fields: ValidationFields) =>
     if fields.name
@@ -84,7 +84,7 @@ export ItemForm = (props: { onCreated: (item: Item) => void }) =>
           autoComplete="off"
           enterKeyHint="next"
           value=name
-          aria-invalid={Boolean(fieldErrors.name)}
+          aria-invalid=Boolean(fieldErrors.name)
           aria-describedby={if fieldErrors.name then "item-name-error" else "item-name-hint"}
           onChange={(event) =>
             value := event.currentTarget.value
@@ -93,11 +93,11 @@ export ItemForm = (props: { onCreated: (item: Item) => void }) =>
             if normalizeItemName(value).length > 0
               setFieldErrors (current) => ({ ...current, name: undefined })
           }
-          onBlur={() =>
+          onBlur={=>
             if nameTouched
               setFieldErrors (current) => ({ ...current, name: validateForm(name, quantity).name })
           }
-        />
+        >
         {if fieldErrors.name
           <p #item-name-error .field-error role="alert">Error: {fieldErrors.name}
         else
@@ -115,7 +115,7 @@ export ItemForm = (props: { onCreated: (item: Item) => void }) =>
           autoComplete="off"
           enterKeyHint="done"
           value=quantity
-          aria-invalid={Boolean(fieldErrors.quantity)}
+          aria-invalid=Boolean(fieldErrors.quantity)
           aria-describedby={if fieldErrors.quantity then "item-quantity-error" else "item-quantity-hint"}
           onChange={(event) =>
             value := event.currentTarget.value
@@ -124,11 +124,11 @@ export ItemForm = (props: { onCreated: (item: Item) => void }) =>
             if parseQuantity(value) is not null
               setFieldErrors (current) => ({ ...current, quantity: undefined })
           }
-          onBlur={() =>
+          onBlur={=>
             if quantityTouched
               setFieldErrors (current) => ({ ...current, quantity: validateForm(name, quantity).quantity })
           }
-        />
+        >
         {if fieldErrors.quantity
           <p #item-quantity-error .field-error role="alert">Error: {fieldErrors.quantity}
         else

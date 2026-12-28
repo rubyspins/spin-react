@@ -4,4 +4,4 @@ import ./styles.css
 
 root = document.getElementById "root"
 throw new Error "#root element missing" unless root?
-createRoot(root).render <App />
+createRoot(root).render <App>

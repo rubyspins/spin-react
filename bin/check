@@ -10,7 +10,8 @@ trap 'rm -rf "$WORK"' EXIT
 
 gem build --quiet spin-react.gemspec -o "$WORK/spin-react.gem"
 export GEM_HOME="$WORK/gems"
-export GEM_PATH="$GEM_HOME:$(gem env gempath)"
+GEM_PATH="$GEM_HOME:$(gem env gempath)"
+export GEM_PATH
 if [ -n "${SPIN_FRONTEND_GEM:-}" ]; then
   gem install --local --no-document --quiet "$SPIN_FRONTEND_GEM"
 fi

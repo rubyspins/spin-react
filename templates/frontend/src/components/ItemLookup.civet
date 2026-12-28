@@ -14,7 +14,7 @@ export ItemLookup = (props: { onFound: (item: Item) => void }) =>
   [pending, setPending] = useState no
   [errorMessage, setErrorMessage] = useState<string | null> null
   [foundItem, setFoundItem] = useState<Item | null> null
-  idInput = useRef<HTMLInputElement>(null)
+  idInput = useRef<HTMLInputElement> null
 
   submit = async (event: FormEvent<HTMLFormElement>) =>
     event.preventDefault()
@@ -54,13 +54,13 @@ export ItemLookup = (props: { onFound: (item: Item) => void }) =>
             autoComplete="off"
             enterKeyHint="search"
             value=lookupId
-            aria-invalid={Boolean(idError)}
+            aria-invalid=Boolean(idError)
             aria-describedby={if idError then "lookup-id-error" else "lookup-id-hint"}
             onChange={(event) =>
               setLookupId event.currentTarget.value
               setIdError null if parseItemId(event.currentTarget.value) is not null
             }
-          />
+          >
           {if idError
             <p #lookup-id-error .field-error role="alert">Error: {idError}
           else
