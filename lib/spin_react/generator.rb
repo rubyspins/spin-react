@@ -22,12 +22,8 @@ module SpinReact
     def camel(name) = ENGINE.camel(name)
     def render(text, name) = ENGINE.render(text, name)
 
-    def generate(name, path: Dir.pwd, dry_run: false, out: $stdout)
-      ENGINE.generate(name, path: path, dry_run: dry_run, out: out)
-    end
+    def generate(name, path: Dir.pwd, dry_run: false, out: $stdout) = ENGINE.generate(name, path:, dry_run:, out:)
   end
 
-  def self.generate(name, path: Dir.pwd, dry_run: false, out: $stdout)
-    Generator.generate(name, path: path, dry_run: dry_run, out: out)
-  end
+  def self.generate(name, path: Dir.pwd, dry_run: false, out: $stdout) = Generator.generate(name, path:, dry_run:, out:)
 end
