@@ -6,7 +6,7 @@ side.
 
 ## Requirements
 
-- Ruby 3.3+ and Bundler (for the Road API)
+- Ruby 3.4+ and Bundler (for the Road API)
 - Node.js >= 22.12 and pnpm >= 10 (for `frontend/`)
 
 ## Run in development
