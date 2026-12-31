@@ -1,5 +1,3 @@
-# frozen_string_literal: true
-
 module SpinReact
   VERSION = "0.1.1"
 
